@@ -1,0 +1,16 @@
+{
+  "name": "arizcredits",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-or-later",
+  "author": "Ariz AS (org.nr. 930 491 780, Norway)",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "test": "node --test test/live.test.js test/upgrade.test.js",
+    "test:live": "node --test test/live.test.js",
+    "test:upgrade": "node --test test/upgrade.test.js"
+  },
+  "devDependencies": {
+    "near-workspaces": "5.0.0"
+  }
+}

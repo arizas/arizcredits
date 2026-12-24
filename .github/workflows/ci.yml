@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Catches changes in quickjs-rust-near, and in what is deployed on mainnet
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    name: New JavaScript on the live contract
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run test:live
+
+  upgrade:
+    name: Upgrade to the latest quickjs-rust-near
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: petersalomonsen/quickjs-rust-near
+          path: quickjs-rust-near
+
+      # The versions come from the files quickjs-rust-near itself builds with.
+      # Its build.rs expects emsdk and the QuickJS source in the repo root.
+      - name: Install build tools
+        working-directory: quickjs-rust-near
+        run: |
+          emsdk=$(sed -n 's/^EMSDK_VERSION=//p' quickjslib/build.sh)
+          quickjs=$(sed -n 's/^QUICKJS_VERSION=//p' quickjslib/build.sh)
+          binaryen=131
+          curl -fsSL "https://bellard.org/quickjs/quickjs-$quickjs.tar.xz" | tar -xJ
+          curl -fsSL "https://github.com/WebAssembly/binaryen/releases/download/version_$binaryen/binaryen-version_$binaryen-x86_64-linux.tar.gz" | tar -xz -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/binaryen-version_$binaryen/bin" >> "$GITHUB_PATH"
+          git clone -q --depth 1 --branch "$emsdk" https://github.com/emscripten-core/emsdk.git emsdk
+          ./emsdk/emsdk install "$emsdk"
+          ./emsdk/emsdk activate "$emsdk"
+          rustup target add wasm32-unknown-unknown
+
+      - name: Build fungible_token.wasm
+        working-directory: quickjs-rust-near/examples/fungibletoken
+        run: |
+          rustup target add wasm32-unknown-unknown
+          ./build.sh
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run test:upgrade
+        env:
+          FUNGIBLE_TOKEN_WASM: ${{ github.workspace }}/quickjs-rust-near/examples/fungibletoken/out/fungible_token.wasm
