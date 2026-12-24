@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Ariz credits</title>
+    <meta
+      name="description"
+      content="ARIZ is the credit token that pays for Ariz Portfolio services on NEAR."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='218 323 104 104'%3E%3Cpath fill='%23bdc6b0' d='M294 323.3h20.7V399H294z'/%3E%3Cpath fill='%23f2a341' d='M314.7 323.3l-65.2 102.9H225l69.1-102.9z'/%3E%3C/svg%3E"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#ffffff, #1b2320);
+        --ink: light-dark(#26312f, #eef1ea);
+        --line: light-dark(#bdc6b0, #4d5c57);
+        --link: light-dark(#2f5148, #f2a341);
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          17px/1.55 system-ui,
+          sans-serif;
+      }
+      header,
+      main,
+      footer {
+        padding: clamp(28px, 5vw, 64px) max(5vw, 16px);
+      }
+      header {
+        background: #374536;
+        color: #fff;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(110px, 26vw);
+        gap: 5vw;
+        align-items: center;
+      }
+      header svg {
+        width: 100%;
+        max-height: 300px;
+      }
+      h1 {
+        font-size: clamp(36px, 6vw, 60px);
+        line-height: 1.05;
+        margin: 0 0 16px;
+      }
+      h2 {
+        font-size: 24px;
+        line-height: 1.2;
+        margin: 0 0 12px;
+      }
+      p {
+        max-width: 62ch;
+        margin: 0 0 16px;
+      }
+      .button {
+        display: inline-block;
+        margin-top: 8px;
+        padding: 12px 20px;
+        border-radius: 6px;
+        background: #f2a341;
+        color: #1b2320;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      a {
+        color: var(--link);
+      }
+      :focus-visible {
+        outline: 3px solid #f2a341;
+        outline-offset: 3px;
+      }
+      main {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+        gap: 40px 5vw;
+      }
+      .price {
+        font-size: clamp(26px, 2.6vw, 34px);
+        font-weight: 700;
+        line-height: 1.15;
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        padding-block: 28px;
+        font-size: 15px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>Ariz credits</h1>
+        <p>
+          ARIZ is the token that pays for the online services behind Ariz
+          Portfolio, such as fetching your account history from NEAR.
+        </p>
+        <a class="button" href="https://arizportfolio.near.page/arizcredits"
+          >Buy and manage credits</a
+        >
+      </div>
+      <svg viewBox="225 323.3 90 102.9" role="img" aria-label="Ariz logo">
+        <path fill="#bdc6b0" d="M294.1 323.3h20.6V399h-20.6z" />
+        <path fill="#f2a341" d="M314.7 323.3l-65.2 102.9H225l69.1-102.9z" />
+        <path fill="#e0c666" d="M294.1 323.3V356l20.6-32.7z" />
+      </svg>
+    </header>
+    <main>
+      <section>
+        <h2>Price</h2>
+        <p class="price">3 ARIZ for 0.5 NEAR</p>
+        <p>You buy from the contract itself, with your NEAR wallet.</p>
+      </section>
+      <section>
+        <h2>You set the limit</h2>
+        <p>
+          Nothing is deducted until you authorise it. You choose a daily
+          maximum, and the contract refuses anything above it.
+        </p>
+      </section>
+      <section>
+        <h2>Charged at most once a day</h2>
+        <p>
+          Usage is collected into one deduction per day (UTC). You can revoke
+          the authorisation at any time.
+        </p>
+      </section>
+    </main>
+    <footer>
+      <p>
+        The AI chat that used to be on this page has closed. The assistant in
+        <a href="https://arizportfolio.near.page/">Ariz Portfolio</a> runs on
+        your own NEAR AI account instead. If you have unspent ARIZ in an old
+        chat,
+        <a href="https://github.com/arizas/arizcredits/issues">tell us</a>.
+      </p>
+      <p>
+        Token contract: arizcredits.near.
+        <a href="https://github.com/arizas/arizcredits">Source code</a>
+      </p>
+    </footer>
+  </body>
+</html>
