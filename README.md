@@ -8,14 +8,13 @@ The contract is the `fungibletoken` example from [quickjs-rust-near](https://git
 | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
 | [src/buy-tokens.js](src/buy-tokens.js)                 | `buy_tokens_for_near`                                                                               |
 | [src/operator-deduction.js](src/operator-deduction.js) | `authorize_deduction`, `revoke_deduction`, `deduct`, `view_authorisation`, `view_spent_since_reset` |
-| [src/refund.js](src/refund.js)                         | `refund_unspent`, `view_ai_conversation`, for chats started before the AI chat was retired          |
 | [src/homepage.html](src/homepage.html)                 | `web4_get`                                                                                          |
 
 `buy_tokens_for_near` and the deduction functions are called by [Ariz Portfolio](https://github.com/arizas/Ariz-Portfolio) and [ariz-gateway](https://github.com/arizas/ariz-gateway).
 
 ## Tests
 
-The tests run in a local NEAR sandbox. They fetch the contract code that is live on mainnet, create balances, authorisations and a chat with the old JavaScript, and then check that everything still works with the JavaScript in this repository.
+The tests run in a local NEAR sandbox. They fetch the contract code that is live on mainnet, create balances and authorisations with the old JavaScript, and then check that everything still works with the JavaScript in this repository.
 
 ```bash
 npm ci
@@ -34,10 +33,8 @@ CI runs both, also once a week, to catch changes in quickjs-rust-near and on mai
 
 Posting JavaScript replaces everything that was posted before. It does not need a new contract build.
 
-`REFUND_PUBLIC_KEY_BASE64` is the public key belonging to the `refund_signing_key` of the AI proxy. With a different key, refunds for old chats stop working.
-
 ```bash
-REFUND_PUBLIC_KEY_BASE64=... npm run build
+npm run build
 
 near contract call-function as-transaction arizcredits.near post_javascript \
   file-args dist/args.json prepaid-gas '300.0 Tgas' attached-deposit '0 NEAR' \

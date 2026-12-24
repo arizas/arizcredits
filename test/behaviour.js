@@ -28,9 +28,7 @@ export function testContract(upgrade) {
     assert.equal(await env.balance(alice), 2_000_000n);
 
     if (upgrade) await upgrade(env.contract);
-    await env.post(
-      await buildContractJs({ refundSignaturePublicKey: env.refundPublicKey }),
-    );
+    await env.post(await buildContractJs());
   });
 
   after(() => env?.worker.tearDown());
@@ -108,34 +106,10 @@ export function testContract(upgrade) {
     assert.equal(result.reason, "no authorisation");
   });
 
-  test("refunds a chat from before the update, once", async () => {
-    assert.deepEqual(
-      await env.viewJs("view_ai_conversation", { conversation_id: "old-chat" }),
-      { receiver_id: alice.accountId, amount: "1000000" },
-    );
-    const refund = env.signRefund({
-      conversation_id: "old-chat",
-      receiver_id: alice.accountId,
-      refund_amount: "900000",
-    });
+  test("the AI chat functions are gone", async () => {
     const before = await env.balance(alice);
-    await assert.rejects(
-      env.callJs(alice, "refund_unspent", {
-        ...refund,
-        refund_message: refund.refund_message.replace("900000", "999999"),
-      }),
-      /Invalid signature/,
-    );
-    await env.callJs(alice, "refund_unspent", refund);
-    assert.equal(await env.balance(alice), before + 900_000n);
     // The contract logs JavaScript errors without failing the transaction, so
     // check the balance rather than expecting a rejection
-    await env.callJs(alice, "refund_unspent", refund).catch(() => {});
-    assert.equal(await env.balance(alice), before + 900_000n);
-  });
-
-  test("can not start new chats", async () => {
-    const before = await env.balance(alice);
     await env
       .callJs(alice, "start_ai_conversation", { conversation_id: "new-chat" })
       .catch(() => {});

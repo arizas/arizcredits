@@ -14,39 +14,16 @@ export async function buildWeb4Get() {
 `;
 }
 
-export function insertRefundKey(source, refundSignaturePublicKey) {
-  const bytes = Array.from(refundSignaturePublicKey ?? []);
-  if (bytes.length !== 32) {
-    throw new Error(
-      `refundSignaturePublicKey must be 32 bytes, got ${bytes.length}`,
-    );
-  }
-  return source.replace(
-    "REPLACE_REFUND_SIGNATURE_PUBLIC_KEY",
-    `[${bytes.join(",")}]`,
-  );
-}
-
 /**
  * Build the JavaScript that is posted to arizcredits.near with
  * `post_javascript`. It replaces everything posted before, so it has to
  * contain every function that is still in use.
- *
- * @param {object} options
- * @param {Uint8Array | number[]} options.refundSignaturePublicKey
- *   Ed25519 public key whose signatures `refund_unspent` accepts.
  */
-export async function buildContractJs({ refundSignaturePublicKey }) {
-  const [buy, refund, deduction, web4] = await Promise.all([
+export async function buildContractJs() {
+  const parts = await Promise.all([
     read("buy-tokens.js"),
-    read("refund.js"),
     read("operator-deduction.js"),
     buildWeb4Get(),
   ]);
-  return [
-    buy,
-    insertRefundKey(refund, refundSignaturePublicKey),
-    deduction,
-    web4,
-  ].join("\n");
+  return parts.join("\n");
 }

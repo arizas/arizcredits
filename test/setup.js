@@ -1,7 +1,5 @@
 import { Worker } from "near-workspaces";
 import { readFile } from "node:fs/promises";
-import { createHash, generateKeyPairSync, sign } from "node:crypto";
-import { insertRefundKey } from "../src/bundle.js";
 
 const RPC = process.env.NEAR_RPC_URL || "https://rpc.mainnet.fastnear.com";
 const GAS = "300000000000000";
@@ -36,11 +34,6 @@ const fixture = (path) => readFile(new URL(path, import.meta.url), "utf8");
  * before this repository took over: AI chat and deductions.
  */
 export async function startLegacyContract() {
-  const { publicKey, privateKey } = generateKeyPairSync("ed25519");
-  const refundPublicKey = Buffer.from(
-    publicKey.export({ format: "jwk" }).x,
-    "base64url",
-  );
   const [wasm, chat, deduction] = await Promise.all([
     fetchLiveWasm(),
     fixture("./fixtures/legacy-aiconversation.js"),
@@ -59,7 +52,6 @@ export async function startLegacyContract() {
     const env = {
       worker,
       contract,
-      refundPublicKey,
       post: (javascript) =>
         contract.call(
           contract,
@@ -104,18 +96,8 @@ export async function startLegacyContract() {
         );
         return account;
       },
-      signRefund: (message) => {
-        const refund_message = JSON.stringify(message);
-        const hash = createHash("sha256").update(refund_message).digest();
-        return {
-          refund_message,
-          signature: Array.from(sign(null, hash, privateKey)),
-        };
-      },
     };
-    await env.post(
-      [insertRefundKey(chat, refundPublicKey), deduction].join("\n"),
-    );
+    await env.post([chat, deduction].join("\n"));
     return env;
   } catch (e) {
     await worker.tearDown();
